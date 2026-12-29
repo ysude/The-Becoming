@@ -11,6 +11,9 @@ beforeAll(async () => {
     `create role anon; create role authenticated; create schema auth; create table auth.users(id uuid primary key); create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid $$; grant usage on schema auth to authenticated,anon; grant execute on function auth.uid() to authenticated,anon; insert into auth.users values('${a}'),('${b}');`,
   );
   await db.exec(
+    "alter default privileges in schema public grant all on tables to anon, authenticated;",
+  );
+  await db.exec(
     await readFile(
       new URL(
         "../supabase/migrations/202612290001_workspace.sql",
@@ -85,4 +88,13 @@ it("rejects malformed server payloads including missing fields", async () => {
   await expect(
     save(b, 1, { ...freshState(), goals: "wrong" }),
   ).rejects.toMatchObject({ code: "23514" });
+});
+it("revokes default destructive privileges from browser roles", async () => {
+  const result = await db.query<{ can_truncate: boolean; can_delete: boolean }>(
+    "select has_table_privilege('authenticated','public.becoming_states','TRUNCATE') as can_truncate, has_table_privilege('authenticated','public.becoming_states','DELETE') as can_delete",
+  );
+  expect(result.rows[0]).toEqual({ can_truncate: false, can_delete: false });
+  await expect(
+    db.query("truncate public.becoming_states"),
+  ).rejects.toMatchObject({ code: "42501" });
 });

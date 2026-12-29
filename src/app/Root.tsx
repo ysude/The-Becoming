@@ -1,8 +1,8 @@
-import { useCallback, useEffect, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useState } from "react";
 import type { Session } from "@supabase/supabase-js";
 import Landing from "../features/intro/Landing";
 import LoginDialog from "../features/auth/LoginDialog";
-import CloudWorkspace from "../features/sync/CloudWorkspace";
+const CloudWorkspace = lazy(() => import("../features/sync/CloudWorkspace"));
 import { supabase } from "../lib/supabase";
 export default function Root() {
   const [session, setSession] = useState<Session | null>(null);
@@ -43,17 +43,25 @@ export default function Root() {
   }, []);
   if (view === "workspace" && session)
     return (
-      <CloudWorkspace
-        key={session.user.id}
-        userId={session.user.id}
-        onHome={() => setView("intro")}
-        onSignOut={async () => {
-          const { error } = await supabase!.auth.signOut({ scope: "local" });
-          if (error) throw error;
-          setView("intro");
-          setSession(null);
-        }}
-      />
+      <Suspense
+        fallback={
+          <section className="sync-loader" role="status">
+            Kişisel alanın yükleniyor…
+          </section>
+        }
+      >
+        <CloudWorkspace
+          key={session.user.id}
+          userId={session.user.id}
+          onHome={() => setView("intro")}
+          onSignOut={async () => {
+            const { error } = await supabase!.auth.signOut({ scope: "local" });
+            if (error) throw error;
+            setView("intro");
+            setSession(null);
+          }}
+        />
+      </Suspense>
     );
   return (
     <>

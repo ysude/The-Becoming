@@ -19,7 +19,7 @@ create table public.becoming_states (
  )
 );
 alter table public.becoming_states enable row level security;
-revoke all on public.becoming_states from anon;
+revoke all on public.becoming_states from anon, authenticated;
 grant select,insert,update on public.becoming_states to authenticated;
 create policy "Read own workspace" on public.becoming_states for select to authenticated using ((select auth.uid()) = user_id);
 create policy "Create own workspace" on public.becoming_states for insert to authenticated with check ((select auth.uid()) = user_id);
