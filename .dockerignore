@@ -1,0 +1,12 @@
+node_modules
+dist
+.git
+.npm-cache
+.env
+.env.*
+artifacts
+*.json.bak
+becoming-backup-*.json
+*.zip
+*.log
+*.tsbuildinfo

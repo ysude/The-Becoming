@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import {
   ArrowUpRight,
   ArrowRight,
@@ -38,8 +38,6 @@ import {
   emptyDay,
   emptySession,
   freshState,
-  KEY,
-  loadState,
   parseState,
   progress,
 } from "../lib/storage";
@@ -81,22 +79,14 @@ const areaNames: Record<Area, string> = {
   personal: "Kişisel gelişim",
 };
 const uid = () => crypto.randomUUID();
-function initial() {
-  try {
-    return { data: loadState(), error: "" };
-  } catch {
-    return {
-      data: freshState(),
-      error:
-        "Yerel kayıt okunamadı. Mevcut kayıt korunuyor; düzeltmek için geçerli bir yedek içe aktarın.",
-    };
-  }
-}
-export default function App() {
-  const [boot] = useState(initial);
-  const [state, setState] = useState<AppState>(boot.data);
-  const [error, setError] = useState(boot.error);
-  const [safe, setSafe] = useState(!boot.error);
+export default function App({
+  state,
+  update,
+}: {
+  state: AppState;
+  update: (fn: (s: AppState) => AppState) => void;
+}) {
+  const [error, setError] = useState("");
   const [page, setPage] = useState("home");
   const [mobile, setMobile] = useState(false);
   const [date, setDate] = useState(() => {
@@ -109,19 +99,6 @@ export default function App() {
   const [printKind, setPrintKind] = useState<"cards" | "workbook">("cards");
   const [search, setSearch] = useState("");
   const fileRef = useRef<HTMLInputElement>(null);
-  useEffect(() => {
-    if (!safe) return;
-    try {
-      localStorage.setItem(KEY, JSON.stringify(state));
-      setError("");
-    } catch {
-      setError("Tarayıcı kaydedemedi. Verilerinizi JSON olarak dışa aktarın.");
-    }
-  }, [state, safe]);
-  const update = (fn: (s: AppState) => AppState) => {
-    setSafe(true);
-    setState(fn);
-  };
   const task = dailyTasks.find((t) => t.date === date)!;
   const day = state.days[date] || emptyDay();
   const completed = Object.values(state.days).filter(
@@ -339,7 +316,7 @@ export default function App() {
             </button>
             <span>KİŞİSEL GELİŞİM ALANIN</span>
             <div>
-              <span className="live-dot" /> Yalnızca bu cihazda{" "}
+              <span className="live-dot" /> Kişisel hesabın{" "}
               <span className="avatar">S</span>
             </div>
           </header>
@@ -1176,7 +1153,9 @@ export default function App() {
                   ))}
               </>
             )}
-            <div hidden={page !== "focus"}><Focus /></div>
+            <div hidden={page !== "focus"}>
+              <Focus />
+            </div>
             {page === "creator" && (
               <>
                 <section className="panel creator-intro">
@@ -1387,10 +1366,10 @@ export default function App() {
               <section className="panel">
                 <h2>Verilerin sana ait.</h2>
                 <p>
-                  Hesap, sunucu veya harici izleme yok. Kayıtlar bu tarayıcının
-                  yerel depolamasında tutulur. Tarayıcı verileri silinirse
-                  kaybolabilir; düzenli JSON yedeği al. Yedekler günlük ve
-                  kişisel notlarını içerir.
+                  Kayıtlar hesabına bağlı Supabase veritabanında saklanır ve
+                  cihazlar arasında eşitlenir. Çevrimdışı değişiklikler bu
+                  tarayıcıda bekler. Düzenli JSON yedeği al; yedekler günlük ve
+                  kişisel notlarını içerir. Harici izleme kullanılmaz.
                 </p>
                 <p>
                   Döngü: 1 Ocak–31 Mart 2027. Son hafta altı gündür. Bu ilk
@@ -1435,21 +1414,21 @@ export default function App() {
                 <hr />
                 <h3>Yeni bir başlangıç</h3>
                 <p>
-                  Sıfırlama tüm ilerlemeyi ve notları bu cihazdan kaldırır. Önce
-                  yedek al.
+                  Sıfırlama hesabındaki tüm ilerlemeyi ve notları boşaltır ve bu
+                  değişiklik diğer cihazlarına da eşitlenir. Önce yedek al.
                 </p>
                 <button
                   className="danger"
                   onClick={() => {
                     if (
                       window.confirm(
-                        "Tüm yerel ilerleme ve notlar silinsin mi? Bu işlem geri alınamaz.",
+                        "Hesabındaki tüm ilerleme ve notlar sıfırlansın mı? Bu değişiklik diğer cihazlara da eşitlenir. Önce JSON yedeği al.",
                       )
                     )
                       update(() => freshState());
                   }}
                 >
-                  Tüm yerel veriyi sıfırla
+                  Hesap verilerimi sıfırla
                 </button>
               </section>
             )}

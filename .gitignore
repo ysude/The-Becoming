@@ -6,3 +6,7 @@ artifacts/
 .npm-cache/
 *.tsbuildinfo
 becoming-backup-*.json
+.env
+.env.*
+!.env.example
+.vercel/
