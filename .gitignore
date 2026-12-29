@@ -10,3 +10,7 @@ becoming-backup-*.json
 .env.*
 !.env.example
 .vercel/
+.wrangler/
+supabase/.temp/
+test-results/
+playwright-report/

@@ -1,77 +1,69 @@
 # The Becoming Project · 2027 Green Edition
 
-Türkçe, mobil uyumlu 90 günlük kişisel gelişim uygulaması. React + TypeScript + Vite + Tailwind; Supabase Auth/PostgreSQL ile hesap ve cihazlar arası senkronizasyon; Vercel dağıtımı ve alternatif Docker imajı.
+Türkçe, mobil uyumlu, yerel öncelikli 90 günlük kişisel gelişim uygulaması. React + TypeScript + Vite + Tailwind. Yayın: [Cloudflare Workers Static Assets](https://the-becoming.sudeyldrm04.workers.dev/). İsteğe bağlı Supabase e-posta/şifre hesabı ve cihazlar arası eşitleme. Ayrı backend veya ücretli servis gerekmez.
 
-## Yerelde çalıştır
+## Çalıştırma
 
-Node.js 22 gerekir.
+Node.js 22 kullan. `.env.example` dosyasını `.env.local` olarak kopyala. Hesapsız yerel alan için Supabase yapılandırması zorunlu değildir.
 
 ```sh
 npm ci
-# .env.example dosyasını .env.local olarak kopyalayıp public Supabase değerlerini ekle.
 npm run dev
 ```
 
-İlk sayfa projeyi anlatan intro'dur. En alttaki küçük yaprak simgesi giriş penceresini açar. Supabase yapılandırması yokken intro çalışır, giriş açıkça kapalıdır; sahte oturum veya kimlik doğrulamayı atlayan panel yolu yoktur. Hesap, Supabase kullanıcı yönetiminden önceden oluşturulur.
+Tanıtımın altındaki yaprak → giriş, şifre yenileme veya bu cihazda hesap olmadan devam et. Yeni hesaplar Supabase Authentication → Users üzerinden açılır; public signup kapalıdır. Oturum tarayıcıda kalır. Çıkış yerel kayıtları silmez.
 
-## Tasarım ve yayınlama
+## Veri ve eşitleme
 
-- [Intro tasarım yönü](docs/INTRO_DESIGN.md)
-- [Supabase, Vercel ve Docker kurulum rehberi](docs/DEPLOYMENT.md)
-- [Ürün brief'i](PROJECT_BRIEF.md)
+- `becoming.v1`: eski / hesapsız LocalStorage kaynağı. Kaynak ilk girişte silinmez veya kendiliğinden yüklenmez.
+- `becoming.cloud.v1.<user-id>`: hesaba ayrılmış çalışma alanı, ortak sunucu sürümü, bekleyen yazma kimliği, silme yolları ve son eşitleme zamanı.
+- IndexedDB `becoming-recovery-v1`: içe aktarma, sıfırlama, ilk aktarım ve çakışma çözümü öncesi kurtarma kopyaları. IndexedDB kullanılamıyorsa LocalStorage'a yazılır; iki yöntem de başarısızsa değiştirme durur.
+- Yerel değişiklikler anında saklanır. Geri bağlantıda, görünür sekmede 15 saniyelik kontrolle ve Veriler & ayarlar → Şimdi eşitle ile senkronizasyon yapılır. Hatalarda artan bekleme süresi 5 dakikaya kadar çıkar. Tarayıcı kapalıyken arka planda eşitleme iddiası yoktur.
+- Ortak ataya göre üç yönlü birleştirme; bağımsız alanlar ve alışkanlık tarihleri birleşir. Silme/düzenleme ve aynı alan çakışmaları seçim bekler. İki sürüm kurtarma kopyasına alınmadan seçim uygulanmaz. Kimlikler ve sunucu işlem makbuzları tekrarları önler.
+- Aynı cihazdaki başka sekmenin kaydı algılanırsa üzerine yazmak yerine eşitleme durur: görünür uyarıya göre JSON indirip yenile.
+- JSON içe/dışa aktarma korunur. Ayarlardan kurtarma kopyaları ayrı JSON dosyaları olarak indirilebilir, normal içe aktarma ile geri yüklenir.
+
+Yerel kayıtlar, kurtarma kopyaları ve JSON yedekleri şifrelenmiş değildir. Paylaşılan cihazlarda tarayıcı verilerini koru. Supabase izolasyonu sunucuda RLS ile sağlanır. Harici izleme, video yükleme veya gizli anahtar yoktur. Service worker yalnızca herkese açık uygulama dosyalarını önbelleğe alır; Auth/API yanıtlarını almaz. Çevrimdışı açılış için ilk çevrimiçi ziyaret ve PWA kurulumunun tamamlanması gerekir. Süresi dolan oturumda açıkça seçilen son-hesap önbelleği okunabilir; tekrar bulut erişimi için giriş gerekir.
+
+## Supabase ve Cloudflare
+
+Tam SQL dosyaları, veri modeli eşlemesi, dashboard ayarları, build değişkenleri ve kalan canlı kontroller: [dağıtım rehberi](docs/DEPLOYMENT.md). Uygulanan migration ve mevcut canlı doğrulamalar: [canlı durum](docs/LIVE_SETUP.md).
+
+```dotenv
+VITE_SUPABASE_URL=https://wboqnmvmpcjnhacjqwju.supabase.co
+VITE_SUPABASE_PUBLISHABLE_KEY=sb_publishable_...
+```
+
+Bu iki değer build sırasında JavaScript'e girer. Cloudflare runtime secret olarak eklemek yeterli değildir; build ortamına ekleyip yeniden build et. Build, publishable formatında olmayan anahtarı reddeder.
+
+```sh
+npm run build
+# Mevcut Cloudflare hesabında, bu repo kökünden:
+npx wrangler deploy
+```
+
+`wrangler.jsonc`, yalnızca `dist/` statik varlıkları ve SPA fallback kullanır. Önceki Vercel/Docker dosyaları alternatif olarak korunur; seçili yayın Cloudflare'dir.
+
+## Kontroller
 
 ```sh
 npm run lint
 npm test
+npx playwright install chromium
+npm run test:browser
 npm run build
+node scripts/check-supabase.mjs
 ```
 
-`dist/` Vercel'in sunacağı statik çıktıdır. `vercel.json` hazırdır. Canlı giriş ve eşitleme için kendi Supabase projenin yapılandırılması gerekir. Secret/service-role anahtarı, parola veya özel JSON yedeği repoya eklenmez. İki VITE_ değişkeni yalnızca public proje URL'si ve publishable anahtardır.
+PostgreSQL/PGlite testleri gerçek RLS, anonim engelleme, kullanıcı izolasyonu, sürüm yarışları ve tekrar denemeyi sınar. Production Chromium testleri Supabase istemcisinin kontrollü HTTP yanıtlarıyla login/logout, oturum, şifre yenileme, offline reload/düzenleme, iki cihaz çakışması, ilk aktarım, mobil görünüm, kurtarma ve A4 yazdırmayı sınar. Bunlar gerçek e-posta teslimatı veya canlı kullanıcı oturum testi değildir. Son komut canlı projede yalnızca public yapılandırma ve anonim erişim engelini kontrol eder; kullanıcı notlarını okumaz.
 
-## Docker
+## İçerik ve kaynaklar
 
-Docker Engine açıkken aynı iki public değişkeni `.env` dosyasına ekle ve çalıştır:
+1 Ocak–31 Mart 2027: 90 özgün görev; 13. hafta altı gün. Görev/ilerleme/yansımalar, hedefler, alışkanlıklar, günlük, haftalık değerlendirmeler, odak sayacı, gerçek konuları kullanıcı tarafından girilen Bootcamp, ayrı Space Dwarfs, paten/Korece alanları ve Creator Kit korunur. İçerik başlangıcı yaklaşık haftada bir ana gönderidir. UI, çalışma defteri ve A4 kartlar aynı `src/content/dailyTasks.ts` verisini kullanır. Önceki Ocak PDF/Excel dosyaları tamamlanmış 90 günlük paket sayılmaz.
 
-```sh
-docker compose up --build -d
-```
-
-Adres: http://localhost:8080. Root olmayan Nginx, read-only dosya sistemi ve `/health` kontrolü kullanılır. Veritabanı seçilen mimaride yönetilen Supabase hizmetidir; konteynerin içinde değildir. Vercel statik dosyaları sunar, Docker imajı Vercel'e yüklenmez.
-
-## İçerik ve modüller
-
-1 Ocak–31 Mart 2027 arasında tam 90 özgün görev, 13 tema ve altı günlük son hafta. Günlük minimum/standart/derin odak seçimi, tamamlandı/ara verildi durumu, kanıt notları ve yansımalar. Üç çeyreklik hedef, düzenlenebilir alışkanlıklar, günlük araması, haftalık değerlendirmeler, 25/50/90 dakikalık odak sayacı.
-
-Bootcamp: Pazartesi/Cumartesi 18:00–21:00, 4 Ocak–20 Mayıs planlanan oturumları; iptal, ek oturum ve saat değişiklikleri. Konu, katılım ve başarılar uydurulmaz. Space Dwarfs ayrı kilometre taşı/öncelik/engel kayıtlarıyla, 15 Mayıs prototip hedefiyle izlenir. Paten gözlem/efor/klip kayıtları ve mevcut Korece kurs takibi ayrıdır.
-
-Creator Kit: dört içerik sütunu, aranabilir fikir/klip envanteri, hook/anlatı/çekim/CTA/açıklama, tarih ve yayın aşamaları. Başlangıç ritmi haftada yaklaşık bir ana gönderi.
-
-## Veri ve gizlilik
-
-Hesap başına sürümlü JSON çalışma alanı; PostgreSQL RLS ile kullanıcı izolasyonu. Cihazda kullanıcı kimliğine göre ayrılmış yerel önbellek. Otomatik kayıt, çevrimdışı bekleyen düzenlemeler, yeniden bağlantıda eşitleme ve çakışma seçimi. Sessiz üzerine yazma ve otomatik çoklu kullanıcı birleştirme yapılmaz.
-
-İlk girişte eski `becoming.v1` verisi kendiliğinden buluta gönderilmez; taşımayı seçersin. Başka adrese taşınırken önce eski sürümden JSON dışa aktar, yeni panelde içe aktar. İçe aktarma ve sıfırlama bulut hesabını da değiştirir. Çıkış oturumu kapatır ama kullanıcıya ait yerel cache'i silmez. Paylaşılan cihazlarda tarayıcı verilerine dikkat et. Yedekler ve cache şifrelenmiş değildir. Takip script'i veya harici font yoktur.
-
-## Yazdırma
-
-Panelde Yazdırılabilirler → 90 günlük kart / Tam çalışma defteri → Yazdır / PDF kaydet. A4, %100 ölçek ve kapalı tarayıcı üst/alt bilgileri önerilir. Kartlar iki/sayfa, boş defter kapak + 90 gün + 13 haftalık değerlendirmeden oluşur; uzun notlar ek sayfa oluşturabilir. Önizleme ve çıktı aynı `dailyTasks` verisini kullanır. Önceden oluşturulmuş PDF sunulmaz. Tam yazıcı sayfalaması önceki sprintte native Chrome erişimi kısıtlandığı için elle kontrol edilmelidir.
-
-## Kaynak düzeni
-
-- `src/features/intro/`: tanıtım sayfası ve responsive tasarım.
-- `src/features/auth/`: erişilebilir giriş modalı.
-- `src/features/sync/`: cihaz önbelleği, seri kayıt, sürüm kontrolü ve çakışma çözümü.
-- `supabase/migrations/`: tablo, RLS politikaları ve atomik kayıt fonksiyonu.
-- `src/content/dailyTasks.ts`: dashboard, kartlar ve defter için tek içerik kaynağı.
-- `src/app/`: oturum geçişi ve kişisel panel.
-- `src/features/printables/`, `focus/`: yazdırma ve odak sayacı.
-- `tests/database.test.ts`: gerçek gömülü PostgreSQL ile RLS ve SQL testleri.
-- `deploy/`, `Dockerfile`, `compose.yaml`, `vercel.json`: dağıtım.
-
-## Doğrulama ve sınırlar
-
-Testler tarih sınırlarını, 90 özgün görevi, depolama doğrulamasını, iki cihazın senkronizasyonunu, offline kayıtları, sürüm çakışmalarını, RLS kullanıcı izolasyonunu ve anonim erişimin engellenmesini kapsar. PGlite testleri canlı Supabase Auth/HTTP bağlantısını doğrulamaz; bu son kontrol kendi projen bağlandıktan sonra yapılır.
-
-Intro masaüstü, telefon ve tablet boyutlarında; giriş düğmesi/modalı ve Escape davranışı Chrome'da kontrol edilir. Yerel ekran görüntüleri `artifacts/intro-*.jpg` altındadır ve Git'e eklenmez.
-
-Tek sabit 2027 döngüsü; PWA/service worker, gerçek zamanlı ortak düzenleme, uygulama içi şifre sıfırlama veya GitHub API entegrasyonu yoktur. Önceki Ocak PDF/Excel dosyaları tamamlanmış 90 günlük paket sayılmaz; mevcut handoff ZIP'i değiştirilmez.
+- `src/features/sync/`: sürümlü yerel kayıt, birleştirme, kurtarma ve Supabase transport.
+- `src/features/auth/`: tasarımla uyumlu erişilebilir giriş/şifre yenileme.
+- `src/types/`, `src/lib/storage.ts`: mevcut veri modeli ve yedek doğrulaması.
+- `supabase/migrations/`: tam SQL, RLS, Data API yetkileri ve atomik RPC.
+- `scripts/generate-sw.mjs`, `public/`: statik PWA kabuğu.
+- [Ürün brief'i](PROJECT_BRIEF.md), [tasarım yönü](docs/INTRO_DESIGN.md).
