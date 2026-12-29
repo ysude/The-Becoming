@@ -6,7 +6,7 @@ Frontend: https://the-becoming.sudeyldrm04.workers.dev/
 
 Supabase project: `wboqnmvmpcjnhacjqwju` (Frankfurt). The existing workspace table and its records were preserved. No user notes or passwords were fetched. This checkout already had Supabase Auth, a JSON workspace, revision checks and LocalStorage. It had no IndexedDB or service-worker implementation; recovery storage and the offline shell are now included.
 
-The database migration is applied to the connected project. The frontend was deployed through the existing Cloudflare Git build from commit `b02854e` (Worker version `6ad88f50`, 100% traffic). The production recovery redirect was added in Supabase; provider settings were verified. Custom SMTP remains disabled and real-user login/sync/email completion still requires verification.
+The database migration is applied to the connected project. The latest code release is commit `a23bdbc` (Worker version `75d4a437`, 100% traffic), including the Cloudflare offline-navigation fix. The production recovery redirect was added in Supabase; provider settings were verified. Live login/session persistence, saves, offline edits, reconnection, manual sync and logout were checked. The user confirmed reset-email receipt. Custom SMTP remains disabled; the user intentionally skipped changing the password.
 
 ## Exact SQL migrations
 
@@ -105,4 +105,4 @@ After deploying and configuring the dashboard:
 6. In a separate account/browser profile, confirm no first-account records appear. Use its own JWT to attempt an HTTP read/update filtered to the first user's ID: no rows or authorization denial. Never exchange real credentials through chat.
 7. Confirm manual sync, JSON export/import, reset recovery, mobile Settings, installed PWA offline opening and A4 print output on the actual deployment.
 
-Frontend deployment and the production recovery redirect are complete. Signed-in production synchronization and inbox/callback/password verification remain pending user sign-in. A live recovery request returned success, which does not prove inbox delivery. No real user password was requested in chat or altered.
+Frontend deployment and the production recovery redirect are complete. Signed-in live saves, session persistence, offline edits/reload, reconnection, manual sync and logout were verified; temporary journal content was removed and the original text restored. Reset-email delivery was confirmed by the user. The user chose not to change the password, so the callback/new-password submission remains untested. A second physical device's synchronization remains unverified. No real user password was requested in chat or altered. See [the live verification record](LIVE_SETUP.md).

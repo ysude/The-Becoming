@@ -1,6 +1,6 @@
 # Live setup status · 29 December 2026
 
-Frontend: [The Becoming](https://the-becoming.sudeyldrm04.workers.dev/). Deployed through the existing Git-connected Cloudflare build from commit `b02854e`; Worker version `6ad88f50` reached 100% traffic on 29 December 2026 at 16:27 UTC.
+Frontend: [The Becoming](https://the-becoming.sudeyldrm04.workers.dev/). The latest code release is commit `a23bdbc`, deployed at 100% traffic as Worker version `75d4a437`. The initial integration was deployed from `b02854e` on 29 December 2026 at 16:27 UTC.
 
 Connected database: [Supabase project](https://supabase.com/dashboard/project/wboqnmvmpcjnhacjqwju), Frankfurt. Public URL: `https://wboqnmvmpcjnhacjqwju.supabase.co`. Existing workspace records were preserved.
 
@@ -13,9 +13,9 @@ Verified live: email auth reachable and enabled; public signups disabled; anonym
 
 Local `.env.local` and `.env` were preserved and remain ignored. No secret/service-role key was used. No real user password was requested, stored in tests or changed.
 
-Final local verification: lint passed; 31 unit/PostgreSQL tests passed; 7 production Chromium tests passed; normal production build passed. Cards rendered as 45 A4 pages; the workbook passed its cover/90-day/13-review and minimum 104-page checks. Mobile/desktop Settings screenshots and browser print PDFs are in the ignored `artifacts/` directory. Browser scenarios include explicit cached-account access without an active session.
+Final local verification: lint passed; 33 unit/PostgreSQL tests passed; 7 production Chromium tests passed; normal production build passed. Cards rendered as 45 A4 pages; the workbook passed its cover/90-day/13-review and minimum 104-page checks. Mobile/desktop Settings screenshots and browser print PDFs are in the ignored `artifacts/` directory. Browser scenarios include explicit cached-account access without an active session.
 
-Production Site URL is correct and the exact `https://the-becoming.sudeyldrm04.workers.dev/?recovery=1` redirect was added and verified in the dashboard. The deployed login and recovery controls are enabled. A recovery request through the live UI returned success; inbox delivery and callback/password completion are not yet verified. Supabase uses default templates and its built-in sender; custom SMTP is disabled. Cloudflare's existing build variables contain both required public Supabase values.
+Production Site URL is correct and the exact `https://the-becoming.sudeyldrm04.workers.dev/?recovery=1` redirect was added and verified in the dashboard. The deployed login and recovery controls are enabled. A recovery request through the live UI returned success, and the user confirmed receipt of the reset email. The callback/new-password submission was intentionally not completed at the user's request. Supabase uses default templates and its built-in sender; custom SMTP is disabled. Cloudflare's existing build variables contain both required public Supabase values.
 
 The five implementation commits were pushed to `feature/becoming-mvp` before deployment. Local lint, 31 tests and a normal production build passed again. The original untracked handoff ZIP was left untouched.
 
@@ -23,4 +23,4 @@ Live signed-in verification: a temporary journal marker reached Supabase at revi
 
 Live testing exposed Cloudflare's redirected `/index.html` response being rejected during offline navigation. Fix commit `a23bdbc` reconstructs the cached document as a fresh response. It is deployed at 100% traffic as Worker version `75d4a437`; offline reload now renders the live workspace. Browser network throttling and forced-update settings were restored afterward. Lint, 33 unit/database tests, 7 browser tests and production build passed for the fix.
 
-A fresh recovery request through the signed-out production app returned success. Inbox delivery, recovery callback/new-password completion and a second physical device's synchronization remain unverified. Configure custom SMTP only if intended recipients cannot receive the built-in sender's messages. No SMTP credentials or real-user passwords were requested in chat. The automated two-device conflict tests use isolated contexts and controlled HTTP responses.
+A fresh recovery request through the signed-out production app returned success, and the user confirmed that the reset email arrived. The user chose not to change the password; callback/new-password completion remains untested. Synchronization on a second physical device remains unverified. No SMTP credentials or real-user passwords were requested in chat. The automated two-device conflict tests use isolated contexts and controlled HTTP responses.
