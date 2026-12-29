@@ -16,13 +16,24 @@ beforeAll(async () => {
   await db.exec(
     await readFile(
       new URL(
-        "../supabase/migrations/202612290001_workspace.sql",
+        "../supabase/migrations/20261229135916_create_becoming_workspace.sql",
         import.meta.url,
       ),
       "utf8",
     ),
   );
   await db.exec("set role authenticated;");
+  await db.exec("reset role");
+  await db.exec(
+    await readFile(
+      new URL(
+        "../supabase/migrations/20261229161409_local_first_sync.sql",
+        import.meta.url,
+      ),
+      "utf8",
+    ),
+  );
+  await db.exec("set role authenticated");
 }, 30000);
 afterAll(async () => {
   await db?.close();
@@ -97,4 +108,67 @@ it("revokes default destructive privileges from browser roles", async () => {
   await expect(
     db.query("truncate public.becoming_states"),
   ).rejects.toMatchObject({ code: "42501" });
+});
+it("retries the same operation exactly once even after later device writes", async () => {
+  await login(a);
+  const id = "20000000-0000-4000-8000-000000000001";
+  const query =
+    "select public.sync_becoming_state($1::jsonb,$2,$3::uuid,$4::uuid) as saved";
+  const args = [JSON.stringify(freshState()), 2, a, id];
+  const first = await db.query<{ saved: { revision: number } }>(query, args);
+  expect(first.rows[0].saved.revision).toBe(3);
+  await save(a, 3);
+  expect(
+    (await db.query<{ saved: { revision: number } }>(query, args)).rows[0].saved
+      .revision,
+  ).toBe(3);
+  expect(
+    (
+      await db.query<{ revision: number }>(
+        "select revision from public.becoming_states",
+      )
+    ).rows[0].revision,
+  ).toBe(4);
+  await expect(
+    db.query(query, [
+      JSON.stringify({
+        ...freshState(),
+        journal: { "2027-01-01": "different" },
+      }),
+      2,
+      a,
+      id,
+    ]),
+  ).rejects.toMatchObject({ code: "22023" });
+  await login(b);
+  expect(
+    (await db.query("select * from public.becoming_sync_receipts")).rows,
+  ).toHaveLength(0);
+  await expect(db.query(query, args)).rejects.toMatchObject({ code: "42501" });
+});
+it("protects ownership on direct writes and denies receipt updates/deletes", async () => {
+  await login(b);
+  await expect(
+    db.query("update public.becoming_states set user_id=$1 where user_id=$2", [
+      a,
+      b,
+    ]),
+  ).rejects.toMatchObject({ code: "42501" });
+  await expect(
+    db.query("delete from public.becoming_sync_receipts"),
+  ).rejects.toMatchObject({ code: "42501" });
+  await expect(
+    db.query("update public.becoming_sync_receipts set revision=10"),
+  ).rejects.toMatchObject({ code: "42501" });
+  await db.exec("reset role;set role anon");
+  await expect(
+    db.query("select * from public.becoming_sync_receipts"),
+  ).rejects.toMatchObject({ code: "42501" });
+  await expect(
+    db.query("select public.sync_becoming_state('{}',0,$1,$2)", [
+      a,
+      "20000000-0000-4000-8000-000000000002",
+    ]),
+  ).rejects.toMatchObject({ code: "42501" });
+  await db.exec("reset role;set role authenticated");
 });

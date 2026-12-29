@@ -111,4 +111,120 @@ describe("cloud synchronization", () => {
       ),
     ).toThrow();
   });
+  it("replays a persisted operation after a response is lost, without duplicate revisions", async () => {
+    const store = server();
+    const receipts = new Map<string, Snapshot>();
+    let loseResponse = true;
+    const remote: RemoteStore = {
+      read: store.read,
+      write: async (data, revision, id) => {
+        if (receipts.has(id!)) return receipts.get(id!)!;
+        const saved = await store.write(data, revision);
+        receipts.set(id!, saved);
+        if (loseResponse) {
+          loseResponse = false;
+          throw new Error("response lost");
+        }
+        return saved;
+      },
+    };
+    const first = new SyncEngine(null, remote, () => {});
+    first.edit((s) => ({ ...s, journal: { "2027-01-01": "durable" } }));
+    await expect(first.save()).rejects.toThrow("response lost");
+    const reloaded = new SyncEngine(
+      parseCache(JSON.stringify(first.cache)),
+      remote,
+      () => {},
+    );
+    await reloaded.refresh();
+    expect(reloaded.cache.dirty).toBe(false);
+    expect((await store.read())?.revision).toBe(1);
+    expect(receipts.size).toBe(1);
+  });
+  it("merges independent offline deletions and additions after reload", async () => {
+    const remote = server(),
+      a = new SyncEngine(null, remote, () => {});
+    await a.refresh();
+    await a.save();
+    const b = new SyncEngine(
+      parseCache(JSON.stringify(a.cache)),
+      remote,
+      () => {},
+    );
+    b.edit((s) => ({
+      ...s,
+      habits: s.habits.filter((h) => h.id !== "korean"),
+    }));
+    a.edit((s) => ({ ...s, journal: { "2027-01-02": "remote note" } }));
+    await a.save();
+    expect(await b.refresh()).toBe("ready");
+    await b.save();
+    expect((await remote.read())?.data.habits.map((h) => h.id)).toEqual([
+      "pause",
+    ]);
+    expect((await remote.read())?.data.journal["2027-01-02"]).toBe(
+      "remote note",
+    );
+  });
+  it("does not send edits when durable local persistence fails", async () => {
+    const remote = server();
+    const engine = new SyncEngine(null, remote, () => {
+      throw new Error("quota");
+    });
+    expect(() =>
+      engine.edit((s) => ({ ...s, journal: { "2027-01-01": "pending" } })),
+    ).toThrow("quota");
+    await expect(engine.save()).rejects.toThrow("quota");
+    expect(await remote.read()).toBeNull();
+    expect(engine.cache.data.journal["2027-01-01"]).toBe("pending");
+  });
+  it("persists first-login migration conflicts across reloads", async () => {
+    const remote = server(),
+      a = new SyncEngine(null, remote, () => {});
+    await a.refresh();
+    a.edit((s) => ({ ...s, journal: { "2027-01-01": "cloud" } }));
+    await a.save();
+    const legacy = { ...freshState(), journal: { "2027-01-01": "local" } };
+    a.importLocal(legacy);
+    const reload = new SyncEngine(
+      parseCache(JSON.stringify(a.cache)),
+      remote,
+      () => {},
+    );
+    expect(reload.blocked).toBe(true);
+    await reload.save();
+    expect((await remote.read())?.data.journal["2027-01-01"]).toBe("cloud");
+    reload.keepLocal();
+    await reload.save();
+    expect((await remote.read())?.data.journal["2027-01-01"]).toBe("local");
+  });
+  it("preserves a clean local copy when the server workspace disappears", async () => {
+    const data = {
+      ...freshState(),
+      journal: { "2027-01-01": "last good copy" },
+    };
+    const missing: RemoteStore = {
+      read: async () => null,
+      write: async () => {
+        throw new Error("unexpected write");
+      },
+    };
+    const engine = new SyncEngine(
+      { data, base: data, revision: 8, dirty: false },
+      missing,
+      () => {},
+    );
+    expect(await engine.refresh()).toBe("conflict");
+    expect(engine.cache.data.journal["2027-01-01"]).toBe("last good copy");
+    const reload = new SyncEngine(
+      parseCache(JSON.stringify(engine.cache)),
+      missing,
+      () => {},
+    );
+    expect(reload.blocked).toBe(true);
+    reload.keepLocal();
+    expect(reload.cache.revision).toBe(0);
+    expect(reload.cache.dirty).toBe(true);
+    expect(reload.cache.data.journal["2027-01-01"]).toBe("last good copy");
+  });
 });

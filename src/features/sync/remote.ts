@@ -20,11 +20,12 @@ export const remoteStore = (userId: string): RemoteStore => ({
     if (error) throw error;
     return data ? decode(data) : null;
   },
-  async write(payload, expected_revision) {
-    const { data, error } = await supabase!.rpc("save_becoming_state", {
+  async write(payload, expected_revision, mutationId) {
+    const { data, error } = await supabase!.rpc("sync_becoming_state", {
       new_payload: payload,
       expected_revision,
       expected_user_id: userId,
+      mutation_id: mutationId,
     });
     if (error) {
       if (error.code === "40001") throw new ConflictError();
