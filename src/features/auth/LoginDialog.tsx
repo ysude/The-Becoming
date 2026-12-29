@@ -4,14 +4,22 @@ import { supabase } from "../../lib/supabase";
 export default function LoginDialog({
   onClose,
   onSuccess,
+  recovery = false,
+  onLocal,
+  onOffline,
 }: {
   onClose: () => void;
   onSuccess: () => void;
+  recovery?: boolean;
+  onLocal: () => void;
+  onOffline?: () => void;
 }) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [reset, setReset] = useState(false);
+  const [notice, setNotice] = useState("");
   const dialog = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const previous = document.activeElement as HTMLElement | null;
@@ -63,7 +71,13 @@ export default function LoginDialog({
         </button>
         <Leaf size={30} strokeWidth={1.2} />
         <p className="intro-kicker">SANA AİT BİR ALAN</p>
-        <h2 id="login-title">Yolculuğuna dön.</h2>
+        <h2 id="login-title">
+          {recovery
+            ? "Yeni şifreni belirle."
+            : reset
+              ? "Şifreni yenile."
+              : "Yolculuğuna dön."}
+        </h2>
         <p id="login-description">
           Hedeflerin, notların ve küçük adımların burada. Hesabınla devam et.
         </p>
@@ -73,7 +87,26 @@ export default function LoginDialog({
             if (!supabase) return;
             setBusy(true);
             setError("");
+            setNotice("");
             try {
+              if (recovery) {
+                const { error } = await supabase.auth.updateUser({ password });
+                if (error) throw error;
+                setPassword("");
+                onSuccess();
+                return;
+              }
+              if (reset) {
+                const { error } = await supabase.auth.resetPasswordForEmail(
+                  email.trim(),
+                  { redirectTo: `${window.location.origin}/?recovery=1` },
+                );
+                if (error) throw error;
+                setNotice(
+                  "Bu adres için uygunsa şifre yenileme bağlantısı gönderildi. E-postanı kontrol et.",
+                );
+                return;
+              }
               const { error } = await supabase.auth.signInWithPassword({
                 email: email.trim(),
                 password,
@@ -87,42 +120,72 @@ export default function LoginDialog({
                 onSuccess();
               }
             } catch {
-              setError("Bağlantı kurulamadı. Lütfen yeniden dene.");
+              setError(
+                recovery
+                  ? "Şifre güncellenemedi. Bağlantıyı ve şifre kurallarını kontrol et; bağlantı süresi dolduysa yeni yenileme e-postası iste."
+                  : reset
+                    ? "Yenileme e-postası gönderilemedi. Adresi, bağlantıyı ve e-posta ayarlarını kontrol edip yeniden dene."
+                    : "Bağlantı kurulamadı. Lütfen yeniden dene.",
+              );
             } finally {
               setBusy(false);
             }
           }}
         >
-          <label className="field">
-            <span>E-posta</span>
-            <input
-              required
-              type="email"
-              autoComplete="username"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              disabled={busy}
-            />
-          </label>
-          <label className="field">
-            <span>Şifre</span>
-            <input
-              required
-              type="password"
-              autoComplete="current-password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              disabled={busy}
-            />
-          </label>
+          {!recovery && (
+            <label className="field">
+              <span>E-posta</span>
+              <input
+                required
+                type="email"
+                autoComplete="username"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                disabled={busy}
+              />
+            </label>
+          )}
+          {!reset && (
+            <label className="field">
+              <span>Şifre</span>
+              <input
+                required
+                type="password"
+                autoComplete={recovery ? "new-password" : "current-password"}
+                minLength={recovery ? 8 : undefined}
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                disabled={busy}
+              />
+            </label>
+          )}
           <button
             className="primary"
             disabled={busy || !supabase}
             type="submit"
           >
-            {busy ? "Giriş yapılıyor…" : "Kişisel alanıma gir"}
+            {busy
+              ? "Bekleniyor…"
+              : recovery
+                ? "Yeni şifreyi kaydet"
+                : reset
+                  ? "Yenileme bağlantısı gönder"
+                  : "Kişisel alanıma gir"}
           </button>
         </form>
+        {!recovery && (
+          <button
+            disabled={busy}
+            onClick={() => {
+              setReset(!reset);
+              setError("");
+              setNotice("");
+            }}
+          >
+            {reset ? "Girişe dön" : "Şifremi unuttum"}
+          </button>
+        )}
+        {notice && <p role="status">{notice}</p>}
         {!supabase && (
           <p className="auth-message" role="status">
             Giriş henüz yapılandırılmadı. Supabase proje adresi ve
@@ -136,9 +199,20 @@ export default function LoginDialog({
         )}
         <p className="auth-note">
           Burası kişisel bir alan. Yeni hesaplar yalnızca proje sahibi
-          tarafından açılır. Şifreni unuttuysan proje yöneticisinin Supabase
-          üzerinden sıfırlama göndermesi gerekir.
+          tarafından açılır. Hesap olmadan yerel alanını kullanabilirsin.
         </p>
+        {!recovery && (
+          <button onClick={onLocal}>Bu cihazda hesap olmadan devam et</button>
+        )}
+        {!recovery && onOffline && (
+          <>
+            <p>
+              Çevrimdışı erişim bu tarayıcıdaki önceki hesabın kayıtlarını açar.
+              Paylaşılan cihazlarda dikkat et.
+            </p>
+            <button onClick={onOffline}>Son hesabımı çevrimdışı aç</button>
+          </>
+        )}
       </div>
     </div>
   );

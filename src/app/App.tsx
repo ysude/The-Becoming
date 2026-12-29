@@ -1,4 +1,5 @@
 import { useRef, useState } from "react";
+import type { ReactNode } from "react";
 import {
   ArrowUpRight,
   ArrowRight,
@@ -82,9 +83,13 @@ const uid = () => crypto.randomUUID();
 export default function App({
   state,
   update,
+  account,
+  beforeReplace,
 }: {
   state: AppState;
   update: (fn: (s: AppState) => AppState) => void;
+  account?: ReactNode;
+  beforeReplace?: () => Promise<void>;
 }) {
   const [error, setError] = useState("");
   const [page, setPage] = useState("home");
@@ -1364,12 +1369,14 @@ export default function App({
             )}
             {page === "settings" && (
               <section className="panel">
+                {account}
                 <h2>Verilerin sana ait.</h2>
                 <p>
-                  Kayıtlar hesabına bağlı Supabase veritabanında saklanır ve
-                  cihazlar arasında eşitlenir. Çevrimdışı değişiklikler bu
-                  tarayıcıda bekler. Düzenli JSON yedeği al; yedekler günlük ve
-                  kişisel notlarını içerir. Harici izleme kullanılmaz.
+                  Kayıtlar bu cihazda saklanır. Hesabınla giriş yaptığında
+                  Supabase üzerinden cihazlar arasında eşitlenir. Çevrimdışı
+                  değişiklikler bu tarayıcıda bekler. Düzenli JSON yedeği al;
+                  yedekler günlük ve kişisel notlarını içerir. Harici izleme
+                  kullanılmaz.
                 </p>
                 <p>
                   Döngü: 1 Ocak–31 Mart 2027. Son hafta altı gündür. Bu ilk
@@ -1398,8 +1405,10 @@ export default function App({
                           window.confirm(
                             "Bu yedek mevcut kayıtlarının yerini alacak. Devam edilsin mi?",
                           )
-                        )
+                        ) {
+                          await beforeReplace?.();
                           update(() => imported);
+                        }
                       } catch (err) {
                         setError(
                           err instanceof Error
@@ -1419,13 +1428,21 @@ export default function App({
                 </p>
                 <button
                   className="danger"
-                  onClick={() => {
+                  onClick={async () => {
                     if (
                       window.confirm(
                         "Hesabındaki tüm ilerleme ve notlar sıfırlansın mı? Bu değişiklik diğer cihazlara da eşitlenir. Önce JSON yedeği al.",
                       )
-                    )
-                      update(() => freshState());
+                    ) {
+                      try {
+                        await beforeReplace?.();
+                        update(() => freshState());
+                      } catch {
+                        setError(
+                          "Yedek kaydedilemedi; sıfırlama durduruldu. Önce JSON yedeği indir.",
+                        );
+                      }
+                    }
                   }}
                 >
                   Hesap verilerimi sıfırla
