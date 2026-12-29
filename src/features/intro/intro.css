@@ -555,12 +555,6 @@
 .sync-loader h1 {
   font-size: 32px;
 }
-.account-toolbar + .app-shell .sidebar {
-  top: 52px;
-}
-.account-toolbar + .app-shell .sidebar-bottom {
-  padding-bottom: 35px;
-}
 @media (max-width: 1000px) {
   .intro-hero {
     gap: 35px;
