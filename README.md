@@ -1,6 +1,6 @@
 # The Becoming Project · 2027 Green Edition
 
-Türkçe, mobil uyumlu, yerel öncelikli 90 günlük kişisel gelişim uygulaması. React + TypeScript + Vite + Tailwind. Yayın: [Cloudflare Workers Static Assets](https://the-becoming.sudeyldrm04.workers.dev/). İsteğe bağlı Supabase e-posta/şifre hesabı ve cihazlar arası eşitleme. Ayrı backend veya ücretli servis gerekmez.
+Türkçe, mobil uyumlu, yerel öncelikli 90 günlük kişisel gelişim uygulaması. React + TypeScript + Vite + Tailwind. Yayın: [Cloudflare Workers Static Assets](https://the-becoming.ysude.workers.dev/). İsteğe bağlı Supabase e-posta/şifre hesabı ve cihazlar arası eşitleme. Ayrı backend veya ücretli servis gerekmez.
 
 ## Çalıştırma
 

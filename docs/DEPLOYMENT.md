@@ -2,11 +2,11 @@
 
 ## Existing deployment and database
 
-Frontend: https://the-becoming.sudeyldrm04.workers.dev/
+Frontend: https://the-becoming.ysude.workers.dev/
 
 Supabase project: `wboqnmvmpcjnhacjqwju` (Frankfurt). The existing workspace table and its records were preserved. No user notes or passwords were fetched. This checkout already had Supabase Auth, a JSON workspace, revision checks and LocalStorage. It had no IndexedDB or service-worker implementation; recovery storage and the offline shell are now included.
 
-The database migration is applied to the connected project. The latest code release is commit `a23bdbc` (Worker version `75d4a437`, 100% traffic), including the Cloudflare offline-navigation fix. The production recovery redirect was added in Supabase; provider settings were verified. Live login/session persistence, saves, offline edits, reconnection, manual sync and logout were checked. The user confirmed reset-email receipt. Custom SMTP remains disabled; the user intentionally skipped changing the password.
+The database migration is applied to the connected project. The latest code release is commit `774c12e` (Worker version `0c854eb3`, 100% traffic), including the Cloudflare offline-navigation fix and sticky sidebar correction. The account subdomain is now `ysude.workers.dev`; the new site opened successfully over HTTPS, and Supabase Site URL/recovery redirect were updated. Live login/session persistence, saves, offline edits, reconnection, manual sync and logout were checked on the previous hostname. The user confirmed reset-email receipt. Custom SMTP remains disabled; the user intentionally skipped changing the password.
 
 ## Exact SQL migrations
 
@@ -48,8 +48,8 @@ Open [The Becoming project](https://supabase.com/dashboard/project/wboqnmvmpcjnh
 
 1. **Authentication → Sign In / Providers**: email/password enabled. Keep public signup disabled and anonymous sign-ins disabled, matching this private application. Create additional accounts through Authentication → Users when needed; never put passwords in fixtures or chat.
 2. **Authentication → URL Configuration**:
-   - Site URL: `https://the-becoming.sudeyldrm04.workers.dev`
-   - Redirect URLs: `https://the-becoming.sudeyldrm04.workers.dev/?recovery=1`
+   - Site URL: `https://the-becoming.ysude.workers.dev`
+   - Redirect URLs: `https://the-becoming.ysude.workers.dev/?recovery=1`
    - For local development only, add `http://localhost:5173/?recovery=1`. Add a preview origin explicitly only when testing that origin. Avoid a broad production wildcard.
 3. **Authentication → Email Templates → Reset Password**: keep a link to `{{ .ConfirmationURL }}`. The app calls `resetPasswordForEmail` with the allowed callback, receives `PASSWORD_RECOVERY`, and calls `updateUser` after the new password is entered. Keep the normal confirmation URL rather than pointing directly at the SPA without verification. See [Supabase password auth](https://supabase.com/docs/guides/auth/passwords).
 4. **Authentication → Email / SMTP**: verify actual reset-email delivery. Supabase's built-in sender restricts recipients to organization team addresses and is rate limited; production recipients require custom SMTP. Use an existing mailbox/SMTP service or a provider's free allowance if needed; this implementation adds no paid subscription. Store SMTP credentials only in Supabase dashboard, never Vite. See [official SMTP limits](https://supabase.com/docs/guides/auth/auth-smtp).
