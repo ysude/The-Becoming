@@ -53,8 +53,17 @@ import type {
 import { Field } from "../components/Fields";
 import Focus from "../features/focus/Focus";
 import Printables from "../features/printables/Printables";
+import Planner from "../features/planning/Planner";
+import {
+  initialPlanDate,
+  planningDay,
+  planDates,
+  PLAN_END,
+} from "../features/planning/calendar";
+import { weekSummary } from "../features/planning/model";
 const nav = [
   ["home", "Genel bakış", LayoutDashboard],
+  ["planning", "Döngü & haftalık plan", CalendarDays],
   ["days", "90 günlük yolculuk", CalendarDays],
   ["goals", "Hedeflerim", Target],
   ["habits", "Alışkanlıklarım", Flower2],
@@ -99,6 +108,8 @@ export default function App({
     return cycleDates.includes(t) ? t : "2027-01-01";
   });
   const [week, setWeek] = useState(0);
+  const [journalDate, setJournalDate] = useState(date);
+  const [planningDate, setPlanningDate] = useState(initialPlanDate);
   const [area, setArea] = useState<Area>("bootcamp");
   const [sessionDate, setSessionDate] = useState("2027-01-04");
   const [printKind, setPrintKind] = useState<"cards" | "workbook">("cards");
@@ -113,6 +124,8 @@ export default function App({
     (d) => d.status === "skipped",
   ).length;
   const pct = progress(state.days);
+  const planContext = planningDay(initialPlanDate())!;
+  const planSummary = weekSummary(state, planContext.weekStart);
   const patchDay = (patch: Partial<typeof day>) =>
     update((s) => ({
       ...s,
@@ -307,7 +320,7 @@ export default function App({
               <br />
               <b>Her gün, biraz daha sen.</b>
             </p>
-            <span>01 OCAK — 31 MART 2027</span>
+            <span>4 DÖNGÜ · 4 OCAK 2027 BAŞLANGICI</span>
           </div>
         </aside>
         <main>
@@ -345,20 +358,28 @@ export default function App({
                     : "Küçük adımların için sade, sana ait bir alan."}
                 </p>
               </div>
-              <label className="date-picker">
-                Görüntülenen gün
-                <input
-                  aria-label="Görüntülenen gün"
-                  type="date"
-                  min="2027-01-01"
-                  max="2027-03-31"
-                  value={date}
-                  onChange={(e) => {
-                    if (cycleDates.includes(e.target.value))
-                      setDate(e.target.value);
-                  }}
-                />
-              </label>
+              {page !== "planning" && (
+                <label className="date-picker">
+                  Görüntülenen gün
+                  <input
+                    aria-label="Görüntülenen gün"
+                    type="date"
+                    min="2027-01-01"
+                    max={page === "journal" ? PLAN_END : "2027-03-31"}
+                    value={page === "journal" ? journalDate : date}
+                    onChange={(e) => {
+                      if (
+                        page === "journal" &&
+                        (cycleDates.includes(e.target.value) ||
+                          planDates.includes(e.target.value))
+                      )
+                        setJournalDate(e.target.value);
+                      else if (cycleDates.includes(e.target.value))
+                        setDate(e.target.value);
+                    }}
+                  />
+                </label>
+              )}
             </div>
             {todayLocal() < "2027-01-01" && page === "home" && (
               <p className="preview-note">
@@ -368,6 +389,23 @@ export default function App({
             )}
             {page === "home" && (
               <>
+                <section className="panel planning-home-link">
+                  <div>
+                    <p className="eyebrow">
+                      YILLIK PLAN · Q{planContext.cycle.number} / HAFTA{" "}
+                      {planContext.week}
+                    </p>
+                    <h2>Bu haftanın planı, gün gün.</h2>
+                    <p>
+                      12 hafta çalışma + 1 hafta değerlendirme. Haftada{" "}
+                      {planSummary.total} aksiyon; {planSummary.done}{" "}
+                      tamamlandı. Esnek taslağını düzenle.
+                    </p>
+                  </div>
+                  <button className="primary" onClick={() => go("planning")}>
+                    Haftamı aç <ArrowRight size={16} />
+                  </button>
+                </section>
                 <section className="hero">
                   <div>
                     <p className="eyebrow">
@@ -570,6 +608,19 @@ export default function App({
                   ))}
                 </div>
               </>
+            )}
+            {page === "planning" && (
+              <Planner
+                state={state}
+                update={update}
+                date={planningDate}
+                setDate={setPlanningDate}
+                openBootcamp={(d) => {
+                  setSessionDate(d);
+                  setArea("bootcamp");
+                  go("areas");
+                }}
+              />
             )}
             {page === "days" && (
               <>
@@ -1117,16 +1168,16 @@ export default function App({
             {page === "journal" && (
               <>
                 <section className="panel">
-                  <h2>{formatDate(date)}</h2>
+                  <h2>{formatDate(journalDate)}</h2>
                   <p>Burada bir sonuç üretmek zorunda değilsin.</p>
                   <Field
                     label="Bugün aklımda kalanlar"
                     multiline
-                    value={state.journal[date] || ""}
+                    value={state.journal[journalDate] || ""}
                     onChange={(v) =>
                       update((s) => ({
                         ...s,
-                        journal: { ...s.journal, [date]: v },
+                        journal: { ...s.journal, [journalDate]: v },
                       }))
                     }
                   />
@@ -1149,7 +1200,7 @@ export default function App({
                     <article className="panel" key={d}>
                       <button
                         className="text-button"
-                        onClick={() => setDate(d)}
+                        onClick={() => setJournalDate(d)}
                       >
                         {formatDate(d)} · düzenle
                       </button>
@@ -1379,8 +1430,9 @@ export default function App({
                   kullanılmaz.
                 </p>
                 <p>
-                  Döngü: 1 Ocak–31 Mart 2027. Son hafta altı gündür. Bu ilk
-                  sürüm tek döngü içindir.
+                  Yıllık plan: 4 Ocak 2027–2 Ocak 2028; dört kez 12 hafta
+                  çalışma + 1 hafta değerlendirme. İlk 90 günlük yolculuk 1
+                  Ocak–31 Mart tarihleriyle korunur.
                 </p>
                 <div className="actions">
                   <button className="primary" onClick={download}>

@@ -2,6 +2,10 @@ import { expect, test } from "@playwright/test";
 import type { BrowserContext, Page } from "@playwright/test";
 import { freshState } from "../../src/lib/storage";
 import type { AppState } from "../../src/types";
+// Keep date-keyed fixtures deterministic as the real calendar advances.
+test.beforeEach(async ({ context }) => {
+  await context.clock.setFixedTime(new Date("2027-01-01T12:00:00Z"));
+});
 const uid = "10000000-0000-4000-8000-000000000001";
 const offlineContexts = new WeakSet<BrowserContext>();
 async function offline(context: BrowserContext, value: boolean) {
@@ -218,6 +222,8 @@ test("two devices preserve a conflict and archive both sides before resolution",
   const a = await browser.newContext(),
     b = await browser.newContext();
   try {
+    await a.clock.setFixedTime(new Date("2027-01-01T12:00:00Z"));
+    await b.clock.setFixedTime(new Date("2027-01-01T12:00:00Z"));
     const remote = server();
     await remote.attach(a);
     await remote.attach(b);

@@ -83,7 +83,8 @@ export interface CreatorItem {
   status: string;
   clip: string;
 }
-export interface AppState {
+import type { PlanningState } from "../features/planning/types";
+export interface AppState extends PlanningState {
   version: 1;
   days: Record<string, DayState>;
   goals: Goal[];

@@ -1,0 +1,479 @@
+.planning-shell {
+  min-width: 0;
+}
+.planning-banner {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 24px;
+  background: var(--forest);
+  color: #f1ead9;
+  border-radius: 14px;
+  padding: 32px;
+  margin-bottom: 24px;
+}
+.planning-banner h2 {
+  color: #f1ead9;
+  font-size: clamp(26px, 2.6vw, 37px);
+  line-height: 1.3;
+  margin: 12px 0;
+}
+.planning-banner .eyebrow,
+.planning-banner p {
+  color: #f1ead9;
+}
+.planning-banner p {
+  font-size: 12px;
+}
+.planning-count {
+  display: grid;
+  gap: 10px;
+  flex-shrink: 0;
+  max-width: 220px;
+}
+.planning-count strong {
+  font:
+    54px Georgia,
+    serif;
+  color: #c7d9b8;
+}
+.planning-count span {
+  font-size: 11px;
+  line-height: 1.6;
+}
+.planning-controls {
+  display: grid;
+  grid-template-columns: 1.2fr 1.2fr 1fr auto;
+  gap: 16px;
+  align-items: center;
+}
+.planning-controls > button {
+  align-self: center;
+  margin-top: 17px;
+}
+.planning-week-heading {
+  display: flex;
+  justify-content: space-between;
+  gap: 14px;
+  align-items: center;
+  margin: 22px 0;
+  text-align: center;
+}
+.planning-week-heading h2 {
+  font-size: 26px;
+  margin-bottom: 5px;
+}
+.planning-week-heading p {
+  font-size: 12px;
+  margin: 0;
+}
+.planning-week-heading > button {
+  flex-shrink: 0;
+  padding: 10px;
+}
+.planning-review-banner {
+  background: var(--ivory, #f1ead9);
+  padding: 18px;
+  border-left: 3px solid #b99a72;
+  border-radius: 8px;
+  margin-bottom: 22px;
+  font-size: 13px;
+}
+.cycle-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 24px;
+}
+.cycle-card {
+  display: block;
+  text-align: left;
+  padding: 22px 18px;
+  background: #fcfbf7;
+  min-width: 0;
+}
+.cycle-card h3 {
+  font:
+    23px Georgia,
+    serif;
+  margin: 12px 0;
+}
+.cycle-card p {
+  font-size: 12px;
+}
+.cycle-card small {
+  font-size: 11px;
+  line-height: 1.7;
+  display: block;
+}
+.cycle-card.selected {
+  border: 2px solid #284c3a;
+  background: #eef2e7;
+}
+.target-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+  border-block: 1px solid #dce3d6;
+  padding: 20px 0;
+  margin: 18px 0;
+}
+.target-grid h3 {
+  font:
+    23px Georgia,
+    serif;
+}
+.target-grid p {
+  font-size: 12px;
+}
+.planning-summary {
+  display: flex;
+  gap: 12px 24px;
+  flex-wrap: wrap;
+  font-size: 12px;
+  color: #526747;
+  margin-top: 8px;
+}
+.week-board {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 24px;
+  align-items: start;
+}
+.week-day {
+  border: 1px solid #d5dece;
+  border-radius: 10px;
+  padding: 10px;
+  background: #fcfbf7;
+  min-width: 0;
+}
+.week-day.selected {
+  border-top: 3px solid #284c3a;
+}
+.week-day-head {
+  display: grid;
+  width: 100%;
+  text-align: left;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  padding: 4px 0 14px;
+  border-bottom: 1px solid #dfe5d8;
+  gap: 5px;
+}
+.week-day-head > span {
+  font-size: 11px;
+}
+.week-day-head strong {
+  font:
+    30px Georgia,
+    serif;
+}
+.week-day-head small {
+  font-size: 10px;
+}
+.week-action {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  padding: 12px 0;
+  border-bottom: 1px solid #e4e9dc;
+}
+.week-action input {
+  margin: 3px 0 0;
+  width: 16px;
+  height: 16px;
+}
+.week-action-label {
+  border: 0;
+  border-radius: 0;
+  padding: 0;
+  background: transparent;
+  text-align: left;
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+  line-height: 1.5;
+}
+.week-action-label small {
+  font-size: 10px;
+  color: #576c4e;
+}
+.week-action-label span {
+  font-size: 11px;
+  overflow-wrap: anywhere;
+}
+.week-action.done .week-action-label span {
+  text-decoration: line-through;
+  color: #62765a;
+}
+.week-action.skipped {
+  opacity: 0.65;
+  border-bottom-style: dashed;
+}
+.week-day > .text-button {
+  font-size: 10px;
+  margin-top: 13px;
+  text-align: left;
+  white-space: normal;
+}
+.day-strip {
+  display: flex;
+  gap: 7px;
+  flex-wrap: wrap;
+  margin-top: 18px;
+}
+.day-strip button {
+  padding: 9px 12px;
+}
+.action-title {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.action-title > div {
+  flex: 1;
+  min-width: 0;
+}
+.action-title h3 {
+  font:
+    24px Georgia,
+    serif;
+  line-height: 1.3;
+  margin: 8px 0;
+  overflow-wrap: anywhere;
+}
+.action-title .eyebrow {
+  font-size: 9px;
+  letter-spacing: 1px;
+}
+.action-card > p {
+  font-size: 13px;
+  margin: 15px 0;
+}
+.action-card.done {
+  border-left: 4px solid #849c80;
+}
+.action-card.skipped {
+  border-style: dashed;
+}
+.planning-shell summary {
+  cursor: pointer;
+  font-size: 12px;
+  padding: 8px 0;
+  font-weight: 600;
+}
+.planning-check {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+}
+.weekday-checks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 20px;
+  border: 1px solid #d8e0cf;
+  padding: 15px;
+  border-radius: 8px;
+  margin: 20px 0;
+}
+.weekday-checks legend {
+  font-size: 12px;
+}
+.weekday-checks label {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  font-size: 12px;
+}
+.routine-editor h3 {
+  font:
+    23px Georgia,
+    serif;
+}
+.routine-editor .muted {
+  margin-top: 15px;
+}
+.planning-home-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 22px;
+  border-left: 4px solid #849c80;
+}
+.planning-home-link h2 {
+  font-size: 25px;
+}
+.planning-home-link p {
+  font-size: 12px;
+}
+.planning-home-link button {
+  flex-shrink: 0;
+}
+.planning-print {
+  color: #284c3a;
+}
+.planning-sheet {
+  background: #fffefb;
+  border: 1px solid #849c80;
+  padding: 25px;
+  margin-bottom: 20px;
+}
+.planning-sheet > h2 {
+  font-size: 25px;
+}
+.print-action {
+  break-inside: avoid;
+  border-bottom: 1px solid #d3ddc9;
+  padding: 10px 0;
+}
+.print-action h3 {
+  font-size: 14px;
+  line-height: 1.5;
+  margin: 0 0 5px;
+}
+.print-action p {
+  font-size: 11px;
+  margin: 5px 0;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.print-action-note {
+  min-height: 24px;
+  border-bottom: 1px solid #cdd8c4;
+}
+.print-writing {
+  min-height: 80px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  border-bottom: 1px solid #b8c8ad;
+}
+@media (max-width: 1400px) {
+  .week-board {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+  }
+}
+@media (max-width: 1050px) {
+  .cycle-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .planning-controls {
+    grid-template-columns: 1fr 1fr;
+  }
+  .planning-count {
+    max-width: 160px;
+  }
+  .week-board {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (max-width: 600px) {
+  .planning-banner {
+    padding: 24px;
+    display: block;
+  }
+  .planning-count {
+    margin-top: 20px;
+    max-width: none;
+  }
+  .planning-count strong {
+    font-size: 40px;
+  }
+  .planning-count span {
+    font-size: 11px;
+  }
+  .planning-controls {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+  .planning-controls .field {
+    margin: 8px 0;
+  }
+  .planning-controls > button {
+    margin: 10px 0;
+    justify-self: start;
+  }
+  .week-board {
+    grid-template-columns: 1fr;
+  }
+  .week-day-head {
+    grid-template-columns: 1fr auto;
+    align-items: center;
+  }
+  .week-day-head small {
+    grid-column: 1/-1;
+  }
+  .week-action-label {
+    gap: 2px;
+  }
+  .week-action-label span {
+    font-size: 13px;
+  }
+  .week-action-label small {
+    font-size: 11px;
+  }
+  .cycle-grid,
+  .target-grid {
+    grid-template-columns: 1fr;
+  }
+  .planning-home-link {
+    display: block;
+  }
+  .action-title {
+    flex-wrap: wrap;
+  }
+  .action-title .tag {
+    margin-left: 32px;
+  }
+  .planning-week-heading p {
+    font-size: 11px;
+  }
+  .planning-sheet {
+    padding: 16px;
+  }
+}
+@media print {
+  .page-content > .planning-shell {
+    display: block !important;
+  }
+  .planning-shell > *:not(.planning-print) {
+    display: none !important;
+  }
+  .planning-print {
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+  .planning-sheet {
+    break-after: page;
+    min-height: 272mm;
+    padding: 8mm;
+    margin: 0;
+  }
+  .planning-sheet:last-child {
+    break-after: auto;
+  }
+  .planning-sheet .eyebrow {
+    font-size: 8px;
+  }
+  .planning-sheet > h2 {
+    font-size: 24px;
+    margin: 5mm 0;
+  }
+  .print-action {
+    padding: 2mm 0;
+  }
+  .print-action p {
+    font-size: 10px;
+    line-height: 1.5;
+  }
+  .print-action h3 {
+    font-size: 12px;
+  }
+  .planning-workbook .print-writing {
+    min-height: 18mm;
+  }
+}

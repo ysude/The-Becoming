@@ -36,7 +36,7 @@ export default function Landing({ onEnter }: { onEnter: () => void }) {
         <section id="top" className="intro-hero">
           <div className="intro-hero-copy">
             <p className="intro-kicker">
-              <span /> 2027 · KENDİNE AYIRDIĞIN BİR MEVSİM
+              <span /> 2027 · KENDİ RİTMİNDE DÖRT MEVSİM
             </p>
             <h1>
               Bir anda
@@ -51,12 +51,15 @@ export default function Landing({ onEnter }: { onEnter: () => void }) {
             </h1>
             <p className="intro-lead">
               Büyük hedeflerle gerçek hayatın arasına, küçük ve anlamlı adımlar
-              koyan 90 günlük bir gelişim yolculuğu.
+              koyan bir gelişim yolculuğu. Dört döngü, haftalık planlar ve her
+              gün için küçük aksiyonlar.
             </p>
             <a className="intro-cta" href="#yaklasim">
               Hikâyeyi keşfet <ArrowDown size={17} />
             </a>
-            <p className="intro-date">01 OCAK — 31 MART 2027</p>
+            <p className="intro-date">
+              4 OCAK 2027 — 2 OCAK 2028 · 12 + 1 HAFTA
+            </p>
           </div>
           <div
             className="botanical-card"
@@ -120,7 +123,7 @@ export default function Landing({ onEnter }: { onEnter: () => void }) {
             <span className="botanical-side">YAVAŞÇA. KÖK SALARAK.</span>
             <div className="botanical-bottom">
               <span>
-                01 <i>→</i> 90
+                01 <i>→</i> 52
               </span>
               <span>
                 Her küçük adım,
@@ -135,12 +138,12 @@ export default function Landing({ onEnter }: { onEnter: () => void }) {
         </section>
         <div className="intro-facts">
           <p>
-            <strong>90</strong>
-            <span>günlük küçük adım</span>
+            <strong>4</strong>
+            <span>dönemlik bir yıl</span>
           </p>
           <p>
-            <strong>13</strong>
-            <span>haftalık yeni bakış</span>
+            <strong>12 + 1</strong>
+            <span>çalışma & değerlendirme</span>
           </p>
           <p>
             <Sprout size={30} />
@@ -261,9 +264,10 @@ export default function Landing({ onEnter }: { onEnter: () => void }) {
               <em>Ama bir gün başlar.</em>
             </h2>
             <p>
-              1 Ocak’tan 31 Mart’a: yeniden başlama, kimlik, sistemler, enerji,
-              ilişkiler ve gelecekteki sen üzerine 13 tema. Son hafta, kapanış
-              için altı gün.
+              4 Ocak’tan başlayarak dört kez: 12 hafta çalışma, bir hafta durup
+              değerlendirme ve sonraki dönemi planlama. Yıldan haftaya, haftadan
+              bugünün aksiyonlarına. İlk 90 günlük kişisel gelişim yolculuğun da
+              kendi tarihleriyle burada.
             </p>
           </div>
           <ol className="intro-seasons">

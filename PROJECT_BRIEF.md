@@ -1,5 +1,9 @@
 # The Becoming Project — Codex Product Brief
 
+> **Güncel kapsam — yıllık cyclic planning:** Kullanıcının yeni talebiyle 4 Ocak 2027 Pazartesi başlayan dört adet 13 haftalık dönem eklenir. Her dönem 84 gün çalışma + 7 gün değerlendirme / dinlenme / sonraki dönemi planlama içerir. Q1: 4 Ocak–4 Nisan; Q2: 5 Nisan–4 Temmuz; Q3: 5 Temmuz–3 Ekim; Q4: 4 Ekim–2 Ocak 2028. Aşağıdaki 1 Ocak–31 Mart bölümü mevcut 90 günlük yolculuğun korunmuş kapsamıdır; eski kayıtların tarihleri kaydırılmaz. Yeni ana kapsam yıl → dönem → hafta → gün → aksiyon takibidir.
+>
+> Haftalık kişisel takvim: salı ve cuma sabahı 2 × 40 dk bireysel buz; 09:50–11:10 veya 10:30–11:50 seçeneği. Eğitmenlik çarşamba 21:25–22:45; pazar 09:25–10:05 ve 11:40–12:20. Her gün esneme ve haftada iki gün kuvvet; kuvvet günleri/süreleri ile esneme süresi düzenlenebilir önerilerdir. Eğitmenlik doğrudan antrenmandan ayrı izlenir. Paten PDF’indeki dört gelişim aşaması dönem hedeflerine referanstır; kullanıcının tarih ve saat düzeltmeleri önceliklidir. Teknik geçişler antrenör değerlendirmesine bağlıdır.
+
 > Edition: 2027 / Green Edition  
 > Project: original, private-first 90-day personal growth system; **not** a copy of any Skool program.  
 > Initial cycle: **1 January–31 March 2027** (90 calendar days).  

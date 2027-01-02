@@ -1,5 +1,8 @@
 import type { AppState, DayState, Session } from "../types";
 import { cycleDates } from "./dates";
+import { freshPlanning } from "../features/planning/model";
+import { validatePlanning } from "../features/planning/validation";
+import { planDates } from "../features/planning/calendar";
 export const KEY = "becoming.v1";
 export const emptyDay = (): DayState => ({
   status: "open",
@@ -20,6 +23,7 @@ export const emptySession = (): Session => ({
   question: "",
 });
 export const freshState = (): AppState => ({
+  ...freshPlanning(),
   version: 1,
   days: {},
   goals: [],
@@ -152,7 +156,9 @@ export function parseState(raw: string): AppState {
   ];
   if (
     Object.keys(s.days).some((d) => !cycleDates.includes(d)) ||
-    Object.keys(s.journal).some((d) => !cycleDates.includes(d)) ||
+    Object.keys(s.journal).some(
+      (d) => !cycleDates.includes(d) && !planDates.includes(d),
+    ) ||
     Object.keys(s.sessions).some((d) => !validDate(d)) ||
     Object.keys(s.reviews).some(
       (w) => !Array.from({ length: 13 }, (_, i) => String(i + 1)).includes(w),
@@ -184,6 +190,11 @@ export function parseState(raw: string): AppState {
   for (const key of ["goals", "habits", "entries", "creator"])
     if (new Set(s[key].map((v: { id: string }) => v.id)).size !== s[key].length)
       throw new Error("Yinelenen kayıt kimliği.");
+  // Missing fields identify a legacy backup. Explicit malformed fields still fail.
+  const defaults = freshPlanning();
+  for (const key of Object.keys(defaults) as (keyof typeof defaults)[])
+    if (!Object.hasOwn(s, key)) s[key] = defaults[key];
+  validatePlanning(s);
   return s as AppState;
 }
 export function loadState(): AppState {

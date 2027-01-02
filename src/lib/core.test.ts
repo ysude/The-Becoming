@@ -75,7 +75,7 @@ describe("storage and progress", () => {
 it("rejects out-of-cycle dates and invalid review keys", () => {
   expect(() =>
     parseState(
-      JSON.stringify({ ...freshState(), journal: { "2028-01-01": "invalid" } }),
+      JSON.stringify({ ...freshState(), journal: { "2028-01-03": "invalid" } }),
     ),
   ).toThrow();
   expect(() =>
